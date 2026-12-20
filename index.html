@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GateCraft (Lite) — Digital Logic Simulator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --high: #22c55e;   /* HIGH (1) signal */
+      --low: #475569;    /* LOW (0) signal */
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Top Toolbar */
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-weight: 800; font-size: 1.05rem; color: var(--accent); }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    button, select {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button.active { background: var(--accent); color: #000; font-weight: 700; }
+    button.danger:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* Main Workspace Layout */
+    main {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    aside {
+      width: 190px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    aside h3 {
+      margin: 0 0 4px 0;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+    .gate-btn { text-align: left; font-weight: 600; }
+
+    /* Fixed-Grid Canvas Area */
+    #board-wrap {
+      flex: 1;
+      position: relative;
+      overflow: auto;
+      background-color: #0b1120;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    #board {
+      position: relative;
+      width: 1400px;
+      height: 800px;
+    }
+
+    #wire-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none; /* lets clicks pass through empty SVG to gates */
+    }
+    #wire-layer path {
+      pointer-events: stroke; /* lets you click a wire to delete it */
+      cursor: pointer;
+    }
+
+    footer {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">⚡ GateCraft (Lite)</div>
+    <div class="controls">
+      <button id="btn-play">▶ Play</button>
+      <button id="btn-pause">⏸ Pause</button>
+      <button id="btn-step">⏭ Step</button>
+      <label style="font-size:0.8rem; color:var(--muted);">
+        Speed:
+        <select id="tick-speed">
+          <option value="800">Slow</option>
+          <option value="300" selected>Normal</option>
+          <option value="80">Fast</option>
+        </select>
+      </label>
+      <span style="color:var(--border);">|</span>
+      <button id="btn-preset-sr">Load SR-Latch</button>
+      <button id="btn-preset-ha">Load Half Adder</button>
+      <span style="color:var(--border);">|</span>
+      <button id="btn-export">Export JSON</button>
+      <button id="btn-import">Import JSON</button>
+      <button id="btn-clear" class="danger">Clear</button>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <h3>Add Components</h3>
+      <button class="gate-btn" data-type="INPUT">🔘 Toggle Input</button>
+      <button class="gate-btn" data-type="LED">💡 LED Output</button>
+      <button class="gate-btn" data-type="AND">AND Gate</button>
+      <button class="gate-btn" data-type="OR">OR Gate</button>
+      <button class="gate-btn" data-type="NOT">NOT Gate</button>
+      <button class="gate-btn" data-type="XOR">XOR Gate</button>
+    </aside>
+
+    <div id="board-wrap">
+      <div id="board">
+        <svg id="wire-layer"></svg>
+        <div id="gate-layer"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span id="status-msg">Ready. Add a component from the left panel.</span>
+    <span id="tick-count">Tick: 0</span>
+  </footer>
+
+  <script>
+    // We will add our logic here in Step 2!
+  </script>
+</body>
+</html>
