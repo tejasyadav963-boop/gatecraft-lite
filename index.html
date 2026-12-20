@@ -12,8 +12,8 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --high: #22c55e;   /* HIGH (1) signal */
-      --low: #475569;    /* LOW (0) signal */
+      --high: #22c55e;
+      --low: #475569;
       --danger: #ef4444;
     }
 
@@ -49,7 +49,7 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 6px 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
     }
     button:hover { border-color: var(--accent); color: var(--accent); }
@@ -64,22 +64,31 @@
     }
 
     aside {
-      width: 190px;
+      width: 195px;
       background: var(--panel);
       border-right: 1px solid var(--border);
       padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      overflow-y: auto;
     }
     aside h3 {
       margin: 0 0 4px 0;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
       color: var(--muted);
       letter-spacing: 0.05em;
     }
     .gate-btn { text-align: left; font-weight: 600; }
+    .aside-tip {
+      margin-top: auto;
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.4;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
 
     /* Fixed-Grid Canvas Area */
     #board-wrap {
@@ -95,8 +104,8 @@
 
     #board {
       position: relative;
-      width: 1400px;
-      height: 800px;
+      width: 1440px;
+      height: 840px;
     }
 
     #wire-layer {
@@ -104,11 +113,130 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      pointer-events: none; /* lets clicks pass through empty SVG to gates */
+      pointer-events: none;
+      z-index: 1;
     }
     #wire-layer path {
-      pointer-events: stroke; /* lets you click a wire to delete it */
+      fill: none;
+      stroke-width: 4;
+      stroke-linecap: round;
+      pointer-events: stroke;
       cursor: pointer;
+      transition: stroke 0.1s;
+    }
+    #wire-layer path:hover {
+      stroke: var(--danger) !important;
+      stroke-width: 5;
+    }
+    #wire-layer path.preview-wire {
+      stroke: var(--accent);
+      stroke-dasharray: 6 6;
+      pointer-events: none;
+    }
+
+    /* Gates & Pins */
+    .gate {
+      position: absolute;
+      width: 112px;
+      min-height: 62px;
+      background: #1e293b;
+      border: 2px solid #475569;
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: grab;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      z-index: 2;
+    }
+    .gate:active { cursor: grabbing; border-color: var(--accent); }
+    .gate-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.95rem;
+      padding: 0 2px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .del-btn:hover { color: var(--danger); }
+
+    .toggle-btn {
+      width: 46px;
+      height: 28px;
+      border-radius: 6px;
+      font-weight: 800;
+      border: 2px solid var(--low);
+      background: #0f172a;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .toggle-btn.high {
+      background: var(--high);
+      border-color: #86efac;
+      color: #052e16;
+    }
+
+    .led-bulb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid var(--low);
+      transition: all 0.12s;
+    }
+    .led-bulb.high {
+      background: var(--high);
+      border-color: #bbf7d0;
+      box-shadow: 0 0 14px var(--high);
+    }
+
+    .gate-val {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .gate-val.high { color: var(--high); }
+
+    .pins-in, .pins-out {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .pins-in { left: -9px; }
+    .pins-out { right: -9px; }
+
+    .pin {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--low);
+      border: 2px solid #cbd5e1;
+      cursor: crosshair;
+      transition: transform 0.1s, border-color 0.1s;
+    }
+    .pin:hover { border-color: var(--accent); transform: scale(1.2); }
+    .pin.high { background: var(--high); border-color: #bbf7d0; }
+    .pin.selected {
+      border-color: #facc15;
+      box-shadow: 0 0 8px #facc15;
+      transform: scale(1.2);
     }
 
     footer {
@@ -143,6 +271,7 @@
       <span style="color:var(--border);">|</span>
       <button id="btn-export">Export JSON</button>
       <button id="btn-import">Import JSON</button>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none;" />
       <button id="btn-clear" class="danger">Clear</button>
     </div>
   </header>
@@ -151,11 +280,21 @@
     <aside>
       <h3>Add Components</h3>
       <button class="gate-btn" data-type="INPUT">🔘 Toggle Input</button>
+      <button class="gate-btn" data-type="CLOCK">⏱ Clock Pulse</button>
       <button class="gate-btn" data-type="LED">💡 LED Output</button>
       <button class="gate-btn" data-type="AND">AND Gate</button>
       <button class="gate-btn" data-type="OR">OR Gate</button>
       <button class="gate-btn" data-type="NOT">NOT Gate</button>
       <button class="gate-btn" data-type="XOR">XOR Gate</button>
+
+      <div class="aside-tip">
+        <strong>Controls:</strong><br/>
+        • Drag gates to snap to grid<br/>
+        • Click <strong>right pin</strong> → <strong>left pin</strong> to wire<br/>
+        • Click any <strong>wire</strong> to delete it<br/>
+        • Click <strong>×</strong> to delete a gate &amp; its wires<br/>
+        • Auto-saves to <code>localStorage</code>
+      </div>
     </aside>
 
     <div id="board-wrap">
@@ -167,12 +306,517 @@
   </main>
 
   <footer>
-    <span id="status-msg">Ready. Add a component from the left panel.</span>
+    <span id="status-msg">Ready. Add a component or load a preset.</span>
     <span id="tick-count">Tick: 0</span>
   </footer>
 
   <script>
-    // We will add our logic here in Step 2!
+    const GRID = 24;
+    const STORAGE_KEY = "gatecraft_lite_state_v1";
+
+    // Core graph state
+    let gates = [];
+    let wires = [];          // { id, fromPinId, toPinId, fromGateId, toGateId, value }
+    let nextGateNum = 1;
+    let nextWireNum = 1;
+
+    // Simulation state
+    let tickCount = 0;
+    let simTimer = null;
+    let pendingFromPin = null; // { pinId, gateId }
+
+    const board = document.getElementById("board");
+    const wireLayer = document.getElementById("wire-layer");
+    const gateLayer = document.getElementById("gate-layer");
+    const statusMsg = document.getElementById("status-msg");
+    const tickDisplay = document.getElementById("tick-count");
+
+    const snap = (v) => Math.round(v / GRID) * GRID;
+
+    function setStatus(msg) {
+      statusMsg.textContent = msg;
+    }
+
+    // --- Gate Creation & Rendering ---
+    function createGate(type, x, y, forcedId = null, initialVal = 0) {
+      const id = forcedId || `g${nextGateNum++}`;
+      const numInputs = (type === "INPUT" || type === "CLOCK") ? 0 : (type === "NOT" || type === "LED") ? 1 : 2;
+      const hasOutput = (type !== "LED");
+
+      const gate = {
+        id,
+        type,
+        x: snap(x),
+        y: snap(y),
+        value: initialVal ? 1 : 0,
+        inputPinIds: Array.from({ length: numInputs }, (_, i) => `${id}_in${i}`),
+        outputPinId: hasOutput ? `${id}_out` : null
+      };
+
+      gates.push(gate);
+      renderGate(gate);
+      saveState();
+      return gate;
+    }
+
+    function renderGate(gate) {
+      const el = document.createElement("div");
+      el.className = "gate";
+      el.id = gate.id;
+      el.style.left = `${gate.x}px`;
+      el.style.top = `${gate.y}px`;
+
+      const header = document.createElement("div");
+      header.className = "gate-header";
+      header.innerHTML = `<span>${gate.type} (${gate.id})</span>`;
+      const delBtn = document.createElement("button");
+      delBtn.className = "del-btn";
+      delBtn.textContent = "×";
+      delBtn.title = "Delete gate and attached wires";
+      delBtn.onclick = (e) => {
+        e.stopPropagation();
+        deleteGate(gate.id);
+      };
+      header.appendChild(delBtn);
+      el.appendChild(header);
+
+      if (gate.type === "INPUT") {
+        const toggle = document.createElement("button");
+        toggle.className = `toggle-btn${gate.value ? " high" : ""}`;
+        toggle.id = `${gate.id}_val`;
+        toggle.textContent = gate.value ? "1" : "0";
+        toggle.onclick = (e) => {
+          e.stopPropagation();
+          gate.value = gate.value ? 0 : 1;
+          updateVisuals();
+          saveState();
+          setStatus(`Input ${gate.id} toggled to ${gate.value}.`);
+        };
+        el.appendChild(toggle);
+      } else if (gate.type === "LED") {
+        const bulb = document.createElement("div");
+        bulb.className = `led-bulb${gate.value ? " high" : ""}`;
+        bulb.id = `${gate.id}_val`;
+        el.appendChild(bulb);
+      } else {
+        const valTag = document.createElement("div");
+        valTag.className = `gate-val${gate.value ? " high" : ""}`;
+        valTag.id = `${gate.id}_val`;
+        valTag.textContent = `OUT: ${gate.value}`;
+        el.appendChild(valTag);
+      }
+
+      // Input pins (left side)
+      if (gate.inputPinIds.length > 0) {
+        const inWrap = document.createElement("div");
+        inWrap.className = "pins-in";
+        gate.inputPinIds.forEach(pinId => {
+          const pin = document.createElement("div");
+          pin.className = "pin";
+          pin.dataset.pinId = pinId;
+          pin.dataset.gateId = gate.id;
+          pin.dataset.kind = "in";
+          pin.title = `Input pin ${pinId}`;
+          pin.onclick = (e) => {
+            e.stopPropagation();
+            handlePinClick(pinId, gate.id, "in");
+          };
+          inWrap.appendChild(pin);
+        });
+        el.appendChild(inWrap);
+      }
+
+      // Output pin (right side)
+      if (gate.outputPinId) {
+        const outWrap = document.createElement("div");
+        outWrap.className = "pins-out";
+        const pin = document.createElement("div");
+        pin.className = "pin";
+        pin.dataset.pinId = gate.outputPinId;
+        pin.dataset.gateId = gate.id;
+        pin.dataset.kind = "out";
+        pin.title = `Output pin ${gate.outputPinId}`;
+        pin.onclick = (e) => {
+          e.stopPropagation();
+          handlePinClick(gate.outputPinId, gate.id, "out");
+        };
+        outWrap.appendChild(pin);
+        el.appendChild(outWrap);
+      }
+
+      // Grid-snapped dragging
+      let dragging = false;
+      let startX = 0, startY = 0, origX = 0, origY = 0;
+
+      el.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button") || e.target.closest(".pin")) return;
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = gate.x;
+        origY = gate.y;
+        el.setPointerCapture(e.pointerId);
+      });
+
+      el.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        gate.x = Math.max(0, snap(origX + (e.clientX - startX)));
+        gate.y = Math.max(0, snap(origY + (e.clientY - startY)));
+        el.style.left = `${gate.x}px`;
+        el.style.top = `${gate.y}px`;
+        renderWires();
+      });
+
+      el.addEventListener("pointerup", () => {
+        if (dragging) {
+          dragging = false;
+          saveState();
+        }
+      });
+
+      gateLayer.appendChild(el);
+    }
+
+    // --- Wiring & Cleanup ---
+    function handlePinClick(pinId, gateId, kind) {
+      if (kind === "out") {
+        clearPendingPin();
+        pendingFromPin = { pinId, gateId };
+        const pinEl = document.querySelector(`[data-pin-id="${pinId}"]`);
+        if (pinEl) pinEl.classList.add("selected");
+        setStatus(`Wiring from ${pinId}... now click an input pin.`);
+      } else if (kind === "in" && pendingFromPin) {
+        if (pendingFromPin.gateId === gateId) {
+          setStatus("Cannot wire a gate's output directly to itself without a second gate.");
+          clearPendingPin();
+          return;
+        }
+        // Prevent duplicate wire to the same input pin (replace existing)
+        wires = wires.filter(w => w.toPinId !== pinId);
+        const wire = {
+          id: `w${nextWireNum++}`,
+          fromPinId: pendingFromPin.pinId,
+          fromGateId: pendingFromPin.gateId,
+          toPinId: pinId,
+          toGateId: gateId,
+          value: 0
+        };
+        wires.push(wire);
+        clearPendingPin();
+        renderWires();
+        updateVisuals();
+        saveState();
+        setStatus(`Connected ${wire.fromPinId} → ${wire.toPinId}.`);
+      }
+    }
+
+    function clearPendingPin() {
+      pendingFromPin = null;
+      document.querySelectorAll(".pin.selected").forEach(p => p.classList.remove("selected"));
+    }
+
+    function deleteGate(gateId) {
+      // Remove gate from state and DOM
+      gates = gates.filter(g => g.id !== gateId);
+      const el = document.getElementById(gateId);
+      if (el) el.remove();
+
+      // Remove all attached wires (prevents dangling references)
+      const beforeCount = wires.length;
+      wires = wires.filter(w => w.fromGateId !== gateId && w.toGateId !== gateId);
+      const removedWires = beforeCount - wires.length;
+
+      if (pendingFromPin && pendingFromPin.gateId === gateId) clearPendingPin();
+      renderWires();
+      updateVisuals();
+      saveState();
+      setStatus(`Deleted gate ${gateId} and ${removedWires} attached wire(s).`);
+    }
+
+    function deleteWire(wireId) {
+      wires = wires.filter(w => w.id !== wireId);
+      renderWires();
+      updateVisuals();
+      saveState();
+      setStatus(`Deleted wire ${wireId}.`);
+    }
+
+    function getPinCenter(pinId) {
+      const pinEl = document.querySelector(`[data-pin-id="${pinId}"]`);
+      if (!pinEl) return { x: 0, y: 0 };
+      const pRect = pinEl.getBoundingClientRect();
+      const bRect = board.getBoundingClientRect();
+      return {
+        x: pRect.left - bRect.left + pRect.width / 2,
+        y: pRect.top - bRect.top + pRect.height / 2
+      };
+    }
+
+    function renderWires() {
+      wireLayer.innerHTML = "";
+      wires.forEach(wire => {
+        const a = getPinCenter(wire.fromPinId);
+        const b = getPinCenter(wire.toPinId);
+        const dx = Math.max(40, Math.abs(b.x - a.x) * 0.5);
+        const d = `M ${a.x} ${a.y} C ${a.x + dx} ${a.y}, ${b.x - dx} ${b.y}, ${b.x} ${b.y}`;
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        path.setAttribute("stroke", wire.value ? "#22c55e" : "#475569");
+        path.dataset.wireId = wire.id;
+        path.innerHTML = `<title>Wire ${wire.id} (${wire.value ? "HIGH" : "LOW"}) — Click to delete</title>`;
+        path.addEventListener("click", (e) => {
+          e.stopPropagation();
+          deleteWire(wire.id);
+        });
+        wireLayer.appendChild(path);
+      });
+    }
+
+    // --- Double-Buffered Feedback-Safe Tick Engine ---
+    function evaluateGate(type, inputs, currentVal) {
+      if (type === "INPUT") return currentVal;
+      if (type === "CLOCK") return currentVal ? 0 : 1;
+      const a = inputs[0] ?? 0;
+      const b = inputs[1] ?? 0;
+      switch (type) {
+        case "LED": return a;
+        case "NOT": return a ? 0 : 1;
+        case "AND": return (a && b) ? 1 : 0;
+        case "OR":  return (a || b) ? 1 : 0;
+        case "XOR": return (a ^ b) ? 1 : 0;
+        default: return 0;
+      }
+    }
+
+    function stepSimulation() {
+      // Buffer 1: Read previous tick's wire states
+      const wireStateByToPin = new Map();
+      wires.forEach(w => wireStateByToPin.set(w.toPinId, w.value));
+
+      // Buffer 2: Compute every gate's next output state without mutating wires yet
+      const nextStates = new Map();
+      for (const gate of gates) {
+        const inputs = gate.inputPinIds.map(pinId => wireStateByToPin.get(pinId) ?? 0);
+        nextStates.set(gate.id, evaluateGate(gate.type, inputs, gate.value));
+      }
+
+      // Commit nextStates to gates and propagate to outgoing wires
+      for (const gate of gates) {
+        gate.value = nextStates.get(gate.id) ?? 0;
+      }
+      for (const wire of wires) {
+        wire.value = nextStates.get(wire.fromGateId) ?? 0;
+      }
+
+      tickCount++;
+      tickDisplay.textContent = `Tick: ${tickCount}`;
+      updateVisuals();
+    }
+
+    function updateVisuals() {
+      gates.forEach(gate => {
+        const valEl = document.getElementById(`${gate.id}_val`);
+        if (valEl) {
+          if (gate.type === "INPUT") {
+            valEl.textContent = gate.value ? "1" : "0";
+            valEl.classList.toggle("high", gate.value === 1);
+          } else if (gate.type === "LED") {
+            valEl.classList.toggle("high", gate.value === 1);
+          } else {
+            valEl.textContent = `OUT: ${gate.value}`;
+            valEl.classList.toggle("high", gate.value === 1);
+          }
+        }
+        if (gate.outputPinId) {
+          const outPin = document.querySelector(`[data-pin-id="${gate.outputPinId}"]`);
+          if (outPin) outPin.classList.toggle("high", gate.value === 1);
+        }
+      });
+
+      wires.forEach(w => {
+        const inPin = document.querySelector(`[data-pin-id="${w.toPinId}"]`);
+        if (inPin) inPin.classList.toggle("high", w.value === 1);
+      });
+
+      renderWires();
+    }
+
+    function startSim() {
+      if (simTimer) return;
+      const ms = Number(document.getElementById("tick-speed").value) || 300;
+      simTimer = setInterval(stepSimulation, ms);
+      document.getElementById("btn-play").classList.add("active");
+      document.getElementById("btn-pause").classList.remove("active");
+      setStatus(`Simulation running (${ms}ms/tick).`);
+    }
+
+    function pauseSim() {
+      clearInterval(simTimer);
+      simTimer = null;
+      document.getElementById("btn-play").classList.remove("active");
+      document.getElementById("btn-pause").classList.add("active");
+      setStatus("Simulation paused.");
+    }
+
+    document.getElementById("btn-play").onclick = startSim;
+    document.getElementById("btn-pause").onclick = pauseSim;
+    document.getElementById("btn-step").onclick = () => { pauseSim(); stepSimulation(); };
+    document.getElementById("tick-speed").onchange = () => {
+      if (simTimer) { pauseSim(); startSim(); }
+    };
+
+    // --- Persistence (localStorage + JSON Export/Import) ---
+    function syncNextIds() {
+      let maxG = 0, maxW = 0;
+      gates.forEach(g => {
+        const n = parseInt(String(g.id).replace(/\D/g, ""), 10);
+        if (!isNaN(n) && n > maxG) maxG = n;
+      });
+      wires.forEach(w => {
+        const n = parseInt(String(w.id).replace(/\D/g, ""), 10);
+        if (!isNaN(n) && n > maxW) maxW = n;
+      });
+      nextGateNum = Math.max(nextGateNum, maxG + 1);
+      nextWireNum = Math.max(nextWireNum, maxW + 1);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ gates, wires, tickCount }));
+      } catch (_) {}
+    }
+
+    function loadCircuitData(data) {
+      pauseSim();
+      clearPendingPin();
+      gates = [];
+      wires = [];
+      gateLayer.innerHTML = "";
+      wireLayer.innerHTML = "";
+      tickCount = data.tickCount || 0;
+      tickDisplay.textContent = `Tick: ${tickCount}`;
+
+      (data.gates || []).forEach(g => createGate(g.type, g.x, g.y, g.id, g.value));
+      wires = (data.wires || []).map(w => ({ ...w }));
+      syncNextIds();
+      updateVisuals();
+      saveState();
+    }
+
+    document.getElementById("btn-export").onclick = () => {
+      const payload = JSON.stringify({ gates, wires, tickCount }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "gatecraft-circuit.json";
+      a.click();
+      setStatus("Exported gatecraft-circuit.json.");
+    };
+
+    document.getElementById("btn-import").onclick = () => {
+      document.getElementById("import-file").click();
+    };
+    document.getElementById("import-file").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          loadCircuitData(data);
+          setStatus(`Imported ${gates.length} gate(s) and ${wires.length} wire(s).`);
+        } catch (err) {
+          setStatus("Invalid JSON circuit file.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    };
+
+    // --- Built-in Presets ---
+    document.getElementById("btn-preset-ha").onclick = () => {
+      loadCircuitData({
+        gates: [
+          { id: "g1", type: "INPUT", x: 96, y: 120, value: 1 },
+          { id: "g2", type: "INPUT", x: 96, y: 264, value: 1 },
+          { id: "g3", type: "XOR", x: 336, y: 120, value: 0 },
+          { id: "g4", type: "AND", x: 336, y: 264, value: 0 },
+          { id: "g5", type: "LED", x: 576, y: 120, value: 0 },
+          { id: "g6", type: "LED", x: 576, y: 264, value: 0 }
+        ],
+        wires: [
+          { id: "w1", fromGateId: "g1", fromPinId: "g1_out", toGateId: "g3", toPinId: "g3_in0", value: 0 },
+          { id: "w2", fromGateId: "g2", fromPinId: "g2_out", toGateId: "g3", toPinId: "g3_in1", value: 0 },
+          { id: "w3", fromGateId: "g1", fromPinId: "g1_out", toGateId: "g4", toPinId: "g4_in0", value: 0 },
+          { id: "w4", fromGateId: "g2", fromPinId: "g2_out", toGateId: "g4", toPinId: "g4_in1", value: 0 },
+          { id: "w5", fromGateId: "g3", fromPinId: "g3_out", toGateId: "g5", toPinId: "g5_in0", value: 0 },
+          { id: "w6", fromGateId: "g4", fromPinId: "g4_out", toGateId: "g6", toPinId: "g6_in0", value: 0 }
+        ]
+      });
+      setStatus("Loaded Half Adder (top LED = Sum, bottom LED = Carry). Click Play or Step!");
+    };
+
+    document.getElementById("btn-preset-sr").onclick = () => {
+      loadCircuitData({
+        gates: [
+          { id: "g1", type: "INPUT", x: 96, y: 120, value: 1 },
+          { id: "g2", type: "INPUT", x: 96, y: 312, value: 0 },
+          { id: "g3", type: "OR", x: 312, y: 120, value: 0 },
+          { id: "g4", type: "NOT", x: 480, y: 120, value: 0 },
+          { id: "g5", type: "OR", x: 312, y: 312, value: 0 },
+          { id: "g6", type: "NOT", x: 480, y: 312, value: 0 },
+          { id: "g7", type: "LED", x: 672, y: 120, value: 0 },
+          { id: "g8", type: "LED", x: 672, y: 312, value: 0 }
+        ],
+        wires: [
+          { id: "w1", fromGateId: "g1", fromPinId: "g1_out", toGateId: "g3", toPinId: "g3_in0", value: 0 },
+          { id: "w2", fromGateId: "g3", fromPinId: "g3_out", toGateId: "g4", toPinId: "g4_in0", value: 0 },
+          { id: "w3", fromGateId: "g2", fromPinId: "g2_out", toGateId: "g5", toPinId: "g5_in1", value: 0 },
+          { id: "w4", fromGateId: "g5", fromPinId: "g5_out", toGateId: "g6", toPinId: "g6_in0", value: 0 },
+          // Feedback cross-coupling (NOR latch: OR -> NOT)
+          { id: "w5", fromGateId: "g4", fromPinId: "g4_out", toGateId: "g5", toPinId: "g5_in0", value: 0 },
+          { id: "w6", fromGateId: "g6", fromPinId: "g6_out", toGateId: "g3", toPinId: "g3_in1", value: 0 },
+          { id: "w7", fromGateId: "g4", fromPinId: "g4_out", toGateId: "g7", toPinId: "g7_in0", value: 0 },
+          { id: "w8", fromGateId: "g6", fromPinId: "g6_out", toGateId: "g8", toPinId: "g8_in0", value: 0 }
+        ]
+      });
+      setStatus("Loaded Feedback-Safe SR-Latch (cross-coupled NOR). Click Play or Step!");
+    };
+
+    // --- Sidebar & Clear Buttons ---
+    document.querySelectorAll(".gate-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const type = btn.dataset.type;
+        const offset = (gates.length % 6) * 24;
+        createGate(type, 120 + offset, 96 + offset);
+        setStatus(`Added ${type} gate.`);
+      });
+    });
+
+    document.getElementById("btn-clear").onclick = () => {
+      pauseSim();
+      clearPendingPin();
+      gates = [];
+      wires = [];
+      tickCount = 0;
+      gateLayer.innerHTML = "";
+      wireLayer.innerHTML = "";
+      tickDisplay.textContent = "Tick: 0";
+      saveState();
+      setStatus("Workspace cleared.");
+    };
+
+    board.addEventListener("click", () => clearPendingPin());
+
+    // Restore from localStorage on load
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && Array.isArray(saved.gates) && saved.gates.length) {
+        loadCircuitData(saved);
+        setStatus("Restored auto-saved circuit from localStorage.");
+      }
+    } catch (_) {}
   </script>
 </body>
 </html>
