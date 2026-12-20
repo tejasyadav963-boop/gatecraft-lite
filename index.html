@@ -6,21 +6,26 @@
   <title>GateCraft (Lite) — Digital Logic Simulator</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
+      --bg: #070b14;
+      --panel: rgba(15, 23, 42, 0.88);
+      --panel-solid: #0f172a;
+      --border: #26354d;
+      --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
       --high: #22c55e;
-      --low: #475569;
-      --danger: #ef4444;
+      --high-glow: rgba(34, 197, 94, 0.55);
+      --low: #334155;
+      --amber: #f59e0b;
+      --purple: #a78bfa;
+      --danger: #f43f5e;
     }
 
     * { box-sizing: border-box; user-select: none; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       display: flex;
@@ -32,6 +37,7 @@
     /* Top Toolbar */
     header {
       background: var(--panel);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 10px 16px;
       display: flex;
@@ -39,66 +45,127 @@
       gap: 10px;
       align-items: center;
       justify-content: space-between;
+      z-index: 10;
     }
-    .brand { font-weight: 800; font-size: 1.05rem; color: var(--accent); }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+      color: #fff;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      box-shadow: 0 0 12px rgba(14, 165, 233, 0.4);
+    }
+
     .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
     button, select {
-      background: #0f172a;
+      background: rgba(15, 23, 42, 0.9);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 0.84rem;
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
       cursor: pointer;
+      transition: all 0.14s ease;
     }
-    button:hover { border-color: var(--accent); color: var(--accent); }
-    button.active { background: var(--accent); color: #000; font-weight: 700; }
-    button.danger:hover { border-color: var(--danger); color: var(--danger); }
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+    button.active {
+      background: var(--accent);
+      color: #04101f;
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+    button.danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.3);
+    }
+
+    .divider { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
 
     /* Main Workspace Layout */
-    main {
-      flex: 1;
-      display: flex;
-      overflow: hidden;
-    }
+    main { flex: 1; display: flex; overflow: hidden; }
 
     aside {
-      width: 195px;
-      background: var(--panel);
+      width: 205px;
+      background: var(--panel-solid);
       border-right: 1px solid var(--border);
-      padding: 12px;
+      padding: 14px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       overflow-y: auto;
     }
     aside h3 {
-      margin: 0 0 4px 0;
-      font-size: 0.72rem;
+      margin: 4px 0 4px 0;
+      font-size: 0.7rem;
       text-transform: uppercase;
       color: var(--muted);
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
     }
-    .gate-btn { text-align: left; font-weight: 600; }
+    .gate-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      padding: 8px 10px;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid #26354d;
+    }
+    .gate-btn span.tag {
+      font-size: 0.65rem;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+    }
+    .gate-btn[data-type="INPUT"] span.tag { color: var(--accent); background: rgba(56, 189, 248, 0.15); }
+    .gate-btn[data-type="CLOCK"] span.tag { color: var(--amber); background: rgba(245, 158, 11, 0.15); }
+    .gate-btn[data-type="LED"] span.tag { color: var(--high); background: rgba(34, 197, 94, 0.15); }
+
     .aside-tip {
       margin-top: auto;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--muted);
-      line-height: 1.4;
+      line-height: 1.5;
       border-top: 1px solid var(--border);
       padding-top: 10px;
     }
 
-    /* Fixed-Grid Canvas Area */
+    /* PCB Dot-Grid Board */
+    #board-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
     #board-wrap {
       flex: 1;
       position: relative;
       overflow: auto;
-      background-color: #0b1120;
+      background-color: #070b14;
       background-image:
-        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+        radial-gradient(rgba(56, 189, 248, 0.18) 1px, transparent 1px),
+        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
       background-size: 24px 24px;
     }
 
@@ -116,51 +183,78 @@
       pointer-events: none;
       z-index: 1;
     }
-    #wire-layer path {
+    #wire-layer path.wire-hit {
       fill: none;
-      stroke-width: 4;
-      stroke-linecap: round;
+      stroke: transparent;
+      stroke-width: 14;
       pointer-events: stroke;
       cursor: pointer;
-      transition: stroke 0.1s;
     }
-    #wire-layer path:hover {
-      stroke: var(--danger) !important;
-      stroke-width: 5;
-    }
-    #wire-layer path.preview-wire {
-      stroke: var(--accent);
-      stroke-dasharray: 6 6;
+    #wire-layer path.wire-core {
+      fill: none;
+      stroke-width: 3.5;
+      stroke-linecap: round;
       pointer-events: none;
+      transition: stroke 0.12s;
+    }
+    #wire-layer path.wire-high {
+      stroke: var(--high);
+      filter: drop-shadow(0 0 6px var(--high-glow));
+    }
+    #wire-layer path.wire-pulse {
+      fill: none;
+      stroke: #bbf7d0;
+      stroke-width: 2;
+      stroke-dasharray: 6 18;
+      stroke-linecap: round;
+      pointer-events: none;
+      animation: flow 0.65s linear infinite;
+    }
+    @keyframes flow {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    .wire-group:hover path.wire-core {
+      stroke: var(--danger) !important;
+      filter: drop-shadow(0 0 8px rgba(244, 63, 94, 0.7));
     }
 
-    /* Gates & Pins */
+    /* Gate Cards */
     .gate {
       position: absolute;
-      width: 112px;
-      min-height: 62px;
-      background: #1e293b;
-      border: 2px solid #475569;
-      border-radius: 10px;
-      padding: 8px;
+      width: 120px;
+      min-height: 68px;
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.98));
+      border: 1.5px solid #334155;
+      border-radius: 12px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
       cursor: grab;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.06);
       z-index: 2;
+      transition: border-color 0.14s, box-shadow 0.14s;
     }
-    .gate:active { cursor: grabbing; border-color: var(--accent); }
+    .gate:hover { border-color: #475569; }
+    .gate:active { cursor: grabbing; border-color: var(--accent); box-shadow: 0 0 18px var(--accent-glow); }
+    .gate[data-type="INPUT"] { border-top: 3px solid var(--accent); }
+    .gate[data-type="CLOCK"] { border-top: 3px solid var(--amber); }
+    .gate[data-type="LED"] { border-top: 3px solid var(--high); }
+    .gate[data-type="AND"], .gate[data-type="OR"], .gate[data-type="NOT"], .gate[data-type="XOR"] {
+      border-top: 3px solid var(--purple);
+    }
+
     .gate-header {
       width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.7rem;
+      font-size: 0.66rem;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
       color: var(--muted);
     }
     .del-btn {
@@ -172,15 +266,30 @@
       line-height: 1;
       cursor: pointer;
     }
-    .del-btn:hover { color: var(--danger); }
+    .del-btn:hover { color: var(--danger); box-shadow: none; }
+
+    .gate-symbol svg {
+      width: 56px;
+      height: 28px;
+      stroke: #cbd5e1;
+      fill: rgba(56, 189, 248, 0.08);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .gate.is-high .gate-symbol svg {
+      stroke: var(--high);
+      fill: rgba(34, 197, 94, 0.16);
+      filter: drop-shadow(0 0 5px rgba(34, 197, 94, 0.4));
+    }
 
     .toggle-btn {
-      width: 46px;
+      width: 54px;
       height: 28px;
-      border-radius: 6px;
+      border-radius: 999px;
       font-weight: 800;
-      border: 2px solid var(--low);
-      background: #0f172a;
+      border: 1.5px solid var(--low);
+      background: #0b1120;
       color: var(--muted);
       cursor: pointer;
     }
@@ -188,26 +297,28 @@
       background: var(--high);
       border-color: #86efac;
       color: #052e16;
+      box-shadow: 0 0 12px var(--high-glow);
     }
 
     .led-bulb {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      background: #0f172a;
-      border: 2px solid var(--low);
-      transition: all 0.12s;
+      background: radial-gradient(circle at 35% 35%, #334155, #0b1120);
+      border: 2px solid #475569;
+      transition: all 0.14s;
     }
     .led-bulb.high {
-      background: var(--high);
+      background: radial-gradient(circle at 35% 35%, #dcfce7, #22c55e 55%, #15803d);
       border-color: #bbf7d0;
-      box-shadow: 0 0 14px var(--high);
+      box-shadow: 0 0 18px var(--high), 0 0 32px rgba(34, 197, 94, 0.35);
     }
 
     .gate-val {
-      font-size: 0.75rem;
+      font-size: 0.68rem;
       font-weight: 700;
       color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, monospace;
     }
     .gate-val.high { color: var(--high); }
 
@@ -226,49 +337,88 @@
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      background: var(--low);
-      border: 2px solid #cbd5e1;
+      background: #1e293b;
+      border: 2px solid #94a3b8;
       cursor: crosshair;
-      transition: transform 0.1s, border-color 0.1s;
+      transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
     }
-    .pin:hover { border-color: var(--accent); transform: scale(1.2); }
-    .pin.high { background: var(--high); border-color: #bbf7d0; }
+    .pin:hover { border-color: var(--accent); transform: scale(1.22); }
+    .pin.high {
+      background: var(--high);
+      border-color: #bbf7d0;
+      box-shadow: 0 0 8px var(--high-glow);
+    }
     .pin.selected {
       border-color: #facc15;
-      box-shadow: 0 0 8px #facc15;
-      transform: scale(1.2);
+      background: #facc15;
+      box-shadow: 0 0 12px #facc15;
+      transform: scale(1.25);
+    }
+
+    /* Live Timing Diagram Panel */
+    #scope-panel {
+      height: 118px;
+      background: #0a101d;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 6px 14px;
+      gap: 4px;
+    }
+    .scope-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+    }
+    #scope-canvas {
+      width: 100%;
+      height: 82px;
+      background: #050810;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
     }
 
     footer {
-      background: var(--panel);
+      background: var(--panel-solid);
       border-top: 1px solid var(--border);
       padding: 6px 16px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
+      align-items: center;
+    }
+    #tick-count {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      color: var(--accent);
+      font-weight: 700;
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">⚡ GateCraft (Lite)</div>
+    <div class="brand">
+      <span class="brand-badge">GATECRAFT</span>
+      <span>Logic Simulator</span>
+    </div>
     <div class="controls">
       <button id="btn-play">▶ Play</button>
       <button id="btn-pause">⏸ Pause</button>
       <button id="btn-step">⏭ Step</button>
-      <label style="font-size:0.8rem; color:var(--muted);">
-        Speed:
-        <select id="tick-speed">
-          <option value="800">Slow</option>
-          <option value="300" selected>Normal</option>
-          <option value="80">Fast</option>
-        </select>
-      </label>
-      <span style="color:var(--border);">|</span>
+      <select id="tick-speed" title="Tick Speed">
+        <option value="800">Slow (800ms)</option>
+        <option value="300" selected>Normal (300ms)</option>
+        <option value="90">Fast (90ms)</option>
+      </select>
+      <div class="divider"></div>
       <button id="btn-preset-sr">Load SR-Latch</button>
       <button id="btn-preset-ha">Load Half Adder</button>
-      <span style="color:var(--border);">|</span>
+      <div class="divider"></div>
       <button id="btn-export">Export JSON</button>
       <button id="btn-import">Import JSON</button>
       <input type="file" id="import-file" accept=".json,application/json" style="display:none;" />
@@ -278,66 +428,83 @@
 
   <main>
     <aside>
-      <h3>Add Components</h3>
-      <button class="gate-btn" data-type="INPUT">🔘 Toggle Input</button>
-      <button class="gate-btn" data-type="CLOCK">⏱ Clock Pulse</button>
-      <button class="gate-btn" data-type="LED">💡 LED Output</button>
-      <button class="gate-btn" data-type="AND">AND Gate</button>
-      <button class="gate-btn" data-type="OR">OR Gate</button>
-      <button class="gate-btn" data-type="NOT">NOT Gate</button>
-      <button class="gate-btn" data-type="XOR">XOR Gate</button>
+      <h3>Sources &amp; Output</h3>
+      <button class="gate-btn" data-type="INPUT"><span>Toggle Input</span><span class="tag">0/1</span></button>
+      <button class="gate-btn" data-type="CLOCK"><span>Clock Pulse</span><span class="tag">CLK</span></button>
+      <button class="gate-btn" data-type="LED"><span>LED Output</span><span class="tag">OUT</span></button>
+
+      <h3>Logic Gates</h3>
+      <button class="gate-btn" data-type="AND"><span>AND Gate</span><span class="tag">A·B</span></button>
+      <button class="gate-btn" data-type="OR"><span>OR Gate</span><span class="tag">A+B</span></button>
+      <button class="gate-btn" data-type="NOT"><span>NOT Gate</span><span class="tag">¬A</span></button>
+      <button class="gate-btn" data-type="XOR"><span>XOR Gate</span><span class="tag">A⊕B</span></button>
 
       <div class="aside-tip">
-        <strong>Controls:</strong><br/>
-        • Drag gates to snap to grid<br/>
-        • Click <strong>right pin</strong> → <strong>left pin</strong> to wire<br/>
+        <strong>Quick Controls</strong><br/>
+        • Drag gates onto the dot grid<br/>
+        • Click <strong>right pin → left pin</strong> to wire<br/>
         • Click any <strong>wire</strong> to delete it<br/>
         • Click <strong>×</strong> to delete a gate &amp; its wires<br/>
         • Auto-saves to <code>localStorage</code>
       </div>
     </aside>
 
-    <div id="board-wrap">
-      <div id="board">
-        <svg id="wire-layer"></svg>
-        <div id="gate-layer"></div>
+    <div id="board-col">
+      <div id="board-wrap">
+        <div id="board">
+          <svg id="wire-layer"></svg>
+          <div id="gate-layer"></div>
+        </div>
+      </div>
+
+      <div id="scope-panel">
+        <div class="scope-head">
+          <span>Live Timing Diagram (LED &amp; Clock Waveforms)</span>
+          <span id="scope-legend" style="color:var(--high);">HIGH (1) / LOW (0)</span>
+        </div>
+        <canvas id="scope-canvas" width="1200" height="82"></canvas>
       </div>
     </div>
   </main>
 
   <footer>
     <span id="status-msg">Ready. Add a component or load a preset.</span>
-    <span id="tick-count">Tick: 0</span>
+    <span id="tick-count">TICK: 0</span>
   </footer>
 
   <script>
     const GRID = 24;
     const STORAGE_KEY = "gatecraft_lite_state_v1";
+    const MAX_HISTORY = 48;
 
-    // Core graph state
+    const GATE_SVGS = {
+      AND: `<svg viewBox="0 0 60 30"><path d="M12 4 H30 A11 11 0 0 1 30 26 H12 Z"/><line x1="2" y1="10" x2="12" y2="10"/><line x1="2" y1="20" x2="12" y2="20"/><line x1="41" y1="15" x2="58" y2="15"/></svg>`,
+      OR:  `<svg viewBox="0 0 60 30"><path d="M10 4 Q20 15 10 26 H24 Q38 26 46 15 Q38 4 24 4 Z"/><line x1="2" y1="10" x2="13" y2="10"/><line x1="2" y1="20" x2="13" y2="20"/><line x1="46" y1="15" x2="58" y2="15"/></svg>`,
+      NOT: `<svg viewBox="0 0 60 30"><path d="M14 4 L40 15 L14 26 Z"/><circle cx="44" cy="15" r="3.5"/><line x1="2" y1="15" x2="14" y2="15"/><line x1="47.5" y1="15" x2="58" y2="15"/></svg>`,
+      XOR: `<svg viewBox="0 0 60 30"><path d="M8 4 Q17 15 8 26" fill="none"/><path d="M14 4 Q23 15 14 26 H26 Q40 26 48 15 Q40 4 26 4 Z"/><line x1="2" y1="10" x2="13" y2="10"/><line x1="2" y1="20" x2="13" y2="20"/><line x1="48" y1="15" x2="58" y2="15"/></svg>`,
+      CLOCK: `<svg viewBox="0 0 60 30"><path d="M6 22 H16 V8 H28 V22 H40 V8 H52 V22" fill="none"/></svg>`
+    };
+
     let gates = [];
-    let wires = [];          // { id, fromPinId, toPinId, fromGateId, toGateId, value }
+    let wires = [];
     let nextGateNum = 1;
     let nextWireNum = 1;
-
-    // Simulation state
     let tickCount = 0;
     let simTimer = null;
-    let pendingFromPin = null; // { pinId, gateId }
+    let pendingFromPin = null;
+    let waveHistory = new Map(); // gateId -> array of 0/1
 
     const board = document.getElementById("board");
     const wireLayer = document.getElementById("wire-layer");
     const gateLayer = document.getElementById("gate-layer");
     const statusMsg = document.getElementById("status-msg");
     const tickDisplay = document.getElementById("tick-count");
+    const scopeCanvas = document.getElementById("scope-canvas");
+    const scopeCtx = scopeCanvas.getContext("2d");
 
     const snap = (v) => Math.round(v / GRID) * GRID;
+    const setStatus = (msg) => { statusMsg.textContent = msg; };
 
-    function setStatus(msg) {
-      statusMsg.textContent = msg;
-    }
-
-    // --- Gate Creation & Rendering ---
     function createGate(type, x, y, forcedId = null, initialVal = 0) {
       const id = forcedId || `g${nextGateNum++}`;
       const numInputs = (type === "INPUT" || type === "CLOCK") ? 0 : (type === "NOT" || type === "LED") ? 1 : 2;
@@ -361,14 +528,15 @@
 
     function renderGate(gate) {
       const el = document.createElement("div");
-      el.className = "gate";
+      el.className = `gate${gate.value ? " is-high" : ""}`;
       el.id = gate.id;
+      el.dataset.type = gate.type;
       el.style.left = `${gate.x}px`;
       el.style.top = `${gate.y}px`;
 
       const header = document.createElement("div");
       header.className = "gate-header";
-      header.innerHTML = `<span>${gate.type} (${gate.id})</span>`;
+      header.innerHTML = `<span>${gate.type} · ${gate.id}</span>`;
       const delBtn = document.createElement("button");
       delBtn.className = "del-btn";
       delBtn.textContent = "×";
@@ -384,7 +552,7 @@
         const toggle = document.createElement("button");
         toggle.className = `toggle-btn${gate.value ? " high" : ""}`;
         toggle.id = `${gate.id}_val`;
-        toggle.textContent = gate.value ? "1" : "0";
+        toggle.textContent = gate.value ? "HIGH" : "LOW";
         toggle.onclick = (e) => {
           e.stopPropagation();
           gate.value = gate.value ? 0 : 1;
@@ -399,6 +567,11 @@
         bulb.id = `${gate.id}_val`;
         el.appendChild(bulb);
       } else {
+        const sym = document.createElement("div");
+        sym.className = "gate-symbol";
+        sym.innerHTML = GATE_SVGS[gate.type] || "";
+        el.appendChild(sym);
+
         const valTag = document.createElement("div");
         valTag.className = `gate-val${gate.value ? " high" : ""}`;
         valTag.id = `${gate.id}_val`;
@@ -406,7 +579,6 @@
         el.appendChild(valTag);
       }
 
-      // Input pins (left side)
       if (gate.inputPinIds.length > 0) {
         const inWrap = document.createElement("div");
         inWrap.className = "pins-in";
@@ -426,7 +598,6 @@
         el.appendChild(inWrap);
       }
 
-      // Output pin (right side)
       if (gate.outputPinId) {
         const outWrap = document.createElement("div");
         outWrap.className = "pins-out";
@@ -444,10 +615,7 @@
         el.appendChild(outWrap);
       }
 
-      // Grid-snapped dragging
-      let dragging = false;
-      let startX = 0, startY = 0, origX = 0, origY = 0;
-
+      let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
       el.addEventListener("pointerdown", (e) => {
         if (e.target.closest("button") || e.target.closest(".pin")) return;
         dragging = true;
@@ -457,7 +625,6 @@
         origY = gate.y;
         el.setPointerCapture(e.pointerId);
       });
-
       el.addEventListener("pointermove", (e) => {
         if (!dragging) return;
         gate.x = Math.max(0, snap(origX + (e.clientX - startX)));
@@ -466,32 +633,26 @@
         el.style.top = `${gate.y}px`;
         renderWires();
       });
-
       el.addEventListener("pointerup", () => {
-        if (dragging) {
-          dragging = false;
-          saveState();
-        }
+        if (dragging) { dragging = false; saveState(); }
       });
 
       gateLayer.appendChild(el);
     }
 
-    // --- Wiring & Cleanup ---
     function handlePinClick(pinId, gateId, kind) {
       if (kind === "out") {
         clearPendingPin();
         pendingFromPin = { pinId, gateId };
         const pinEl = document.querySelector(`[data-pin-id="${pinId}"]`);
         if (pinEl) pinEl.classList.add("selected");
-        setStatus(`Wiring from ${pinId}... now click an input pin.`);
+        setStatus(`Wiring from ${pinId} — click an input pin to connect.`);
       } else if (kind === "in" && pendingFromPin) {
         if (pendingFromPin.gateId === gateId) {
-          setStatus("Cannot wire a gate's output directly to itself without a second gate.");
+          setStatus("Connect through a second gate for feedback loops.");
           clearPendingPin();
           return;
         }
-        // Prevent duplicate wire to the same input pin (replace existing)
         wires = wires.filter(w => w.toPinId !== pinId);
         const wire = {
           id: `w${nextWireNum++}`,
@@ -503,7 +664,6 @@
         };
         wires.push(wire);
         clearPendingPin();
-        renderWires();
         updateVisuals();
         saveState();
         setStatus(`Connected ${wire.fromPinId} → ${wire.toPinId}.`);
@@ -516,26 +676,21 @@
     }
 
     function deleteGate(gateId) {
-      // Remove gate from state and DOM
       gates = gates.filter(g => g.id !== gateId);
+      waveHistory.delete(gateId);
       const el = document.getElementById(gateId);
       if (el) el.remove();
 
-      // Remove all attached wires (prevents dangling references)
-      const beforeCount = wires.length;
+      const before = wires.length;
       wires = wires.filter(w => w.fromGateId !== gateId && w.toGateId !== gateId);
-      const removedWires = beforeCount - wires.length;
-
       if (pendingFromPin && pendingFromPin.gateId === gateId) clearPendingPin();
-      renderWires();
       updateVisuals();
       saveState();
-      setStatus(`Deleted gate ${gateId} and ${removedWires} attached wire(s).`);
+      setStatus(`Deleted gate ${gateId} and ${before - wires.length} attached wire(s).`);
     }
 
     function deleteWire(wireId) {
       wires = wires.filter(w => w.id !== wireId);
-      renderWires();
       updateVisuals();
       saveState();
       setStatus(`Deleted wire ${wireId}.`);
@@ -557,28 +712,44 @@
       wires.forEach(wire => {
         const a = getPinCenter(wire.fromPinId);
         const b = getPinCenter(wire.toPinId);
-        const dx = Math.max(40, Math.abs(b.x - a.x) * 0.5);
+        const dx = Math.max(44, Math.abs(b.x - a.x) * 0.5);
         const d = `M ${a.x} ${a.y} C ${a.x + dx} ${a.y}, ${b.x - dx} ${b.y}, ${b.x} ${b.y}`;
 
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", d);
-        path.setAttribute("stroke", wire.value ? "#22c55e" : "#475569");
-        path.dataset.wireId = wire.id;
-        path.innerHTML = `<title>Wire ${wire.id} (${wire.value ? "HIGH" : "LOW"}) — Click to delete</title>`;
-        path.addEventListener("click", (e) => {
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "wire-group");
+
+        const core = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        core.setAttribute("d", d);
+        core.setAttribute("class", `wire-core${wire.value ? " wire-high" : ""}`);
+        core.setAttribute("stroke", wire.value ? "#22c55e" : "#334155");
+        g.appendChild(core);
+
+        if (wire.value) {
+          const pulse = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          pulse.setAttribute("d", d);
+          pulse.setAttribute("class", "wire-pulse");
+          g.appendChild(pulse);
+        }
+
+        const hit = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        hit.setAttribute("d", d);
+        hit.setAttribute("class", "wire-hit");
+        hit.innerHTML = `<title>Wire ${wire.id} (${wire.value ? "HIGH" : "LOW"}) — Click to delete</title>`;
+        hit.addEventListener("click", (e) => {
           e.stopPropagation();
           deleteWire(wire.id);
         });
-        wireLayer.appendChild(path);
+        g.appendChild(hit);
+
+        wireLayer.appendChild(g);
       });
     }
 
-    // --- Double-Buffered Feedback-Safe Tick Engine ---
+    // --- Double-Buffered Tick Engine ---
     function evaluateGate(type, inputs, currentVal) {
       if (type === "INPUT") return currentVal;
       if (type === "CLOCK") return currentVal ? 0 : 1;
-      const a = inputs[0] ?? 0;
-      const b = inputs[1] ?? 0;
+      const a = inputs[0] ?? 0, b = inputs[1] ?? 0;
       switch (type) {
         case "LED": return a;
         case "NOT": return a ? 0 : 1;
@@ -590,36 +761,95 @@
     }
 
     function stepSimulation() {
-      // Buffer 1: Read previous tick's wire states
       const wireStateByToPin = new Map();
       wires.forEach(w => wireStateByToPin.set(w.toPinId, w.value));
 
-      // Buffer 2: Compute every gate's next output state without mutating wires yet
       const nextStates = new Map();
       for (const gate of gates) {
         const inputs = gate.inputPinIds.map(pinId => wireStateByToPin.get(pinId) ?? 0);
         nextStates.set(gate.id, evaluateGate(gate.type, inputs, gate.value));
       }
 
-      // Commit nextStates to gates and propagate to outgoing wires
-      for (const gate of gates) {
-        gate.value = nextStates.get(gate.id) ?? 0;
-      }
-      for (const wire of wires) {
-        wire.value = nextStates.get(wire.fromGateId) ?? 0;
-      }
+      for (const gate of gates) gate.value = nextStates.get(gate.id) ?? 0;
+      for (const wire of wires) wire.value = nextStates.get(wire.fromGateId) ?? 0;
+
+      // Record waveforms for LED & CLOCK components
+      gates.forEach(g => {
+        if (g.type === "LED" || g.type === "CLOCK") {
+          const hist = waveHistory.get(g.id) || [];
+          hist.push(g.value);
+          if (hist.length > MAX_HISTORY) hist.shift();
+          waveHistory.set(g.id, hist);
+        }
+      });
 
       tickCount++;
-      tickDisplay.textContent = `Tick: ${tickCount}`;
+      tickDisplay.textContent = `TICK: ${tickCount}`;
       updateVisuals();
+      drawTimingDiagram();
+    }
+
+    function drawTimingDiagram() {
+      const w = scopeCanvas.width, h = scopeCanvas.height;
+      scopeCtx.clearRect(0, 0, w, h);
+
+      const tracked = gates.filter(g => g.type === "LED" || g.type === "CLOCK");
+      if (!tracked.length) {
+        scopeCtx.fillStyle = "#475569";
+        scopeCtx.font = "13px system-ui";
+        scopeCtx.fillText("Add an LED or Clock component and press Play/Step to view live waveforms.", 16, h / 2 + 4);
+        return;
+      }
+
+      const rowH = h / tracked.length;
+      const colors = ["#22c55e", "#38bdf8", "#f59e0b", "#a78bfa", "#f43f5e"];
+
+      tracked.forEach((g, idx) => {
+        const hist = waveHistory.get(g.id) || [];
+        const baseY = idx * rowH;
+        const lowY = baseY + rowH - 8;
+        const highY = baseY + 10;
+        const col = colors[idx % colors.length];
+
+        scopeCtx.strokeStyle = "rgba(148,163,184,0.12)";
+        scopeCtx.beginPath();
+        scopeCtx.moveTo(0, baseY + rowH);
+        scopeCtx.lineTo(w, baseY + rowH);
+        scopeCtx.stroke();
+
+        scopeCtx.fillStyle = col;
+        scopeCtx.font = "bold 11px ui-monospace, monospace";
+        scopeCtx.fillText(`${g.type} ${g.id}`, 8, baseY + 16);
+
+        if (hist.length > 0) {
+          const stepX = (w - 95) / Math.max(1, MAX_HISTORY - 1);
+          scopeCtx.strokeStyle = col;
+          scopeCtx.lineWidth = 2;
+          scopeCtx.beginPath();
+          hist.forEach((val, i) => {
+            const x = 86 + i * stepX;
+            const y = val ? highY : lowY;
+            if (i === 0) scopeCtx.moveTo(x, y);
+            else {
+              const prevY = hist[i - 1] ? highY : lowY;
+              scopeCtx.lineTo(x, prevY);
+              scopeCtx.lineTo(x, y);
+            }
+          });
+          scopeCtx.stroke();
+        }
+      });
     }
 
     function updateVisuals() {
       gates.forEach(gate => {
+        const gateEl = document.getElementById(gate.id);
+        if (gateEl) gateEl.classList.toggle("is-high", gate.value === 1);
+
         const valEl = document.getElementById(`${gate.id}_val`);
         if (valEl) {
           if (gate.type === "INPUT") {
-            valEl.textContent = gate.value ? "1" : "0";
+            valEl.textContent = gate.value ? "HIGH" : "LOW";
             valEl.classList.toggle("high", gate.value === 1);
           } else if (gate.type === "LED") {
             valEl.classList.toggle("high", gate.value === 1);
@@ -662,79 +892,59 @@
     document.getElementById("btn-play").onclick = startSim;
     document.getElementById("btn-pause").onclick = pauseSim;
     document.getElementById("btn-step").onclick = () => { pauseSim(); stepSimulation(); };
-    document.getElementById("tick-speed").onchange = () => {
-      if (simTimer) { pauseSim(); startSim(); }
-    };
+    document.getElementById("tick-speed").onchange = () => { if (simTimer) { pauseSim(); startSim(); } };
 
-    // --- Persistence (localStorage + JSON Export/Import) ---
+    // --- Persistence & Presets ---
     function syncNextIds() {
       let maxG = 0, maxW = 0;
-      gates.forEach(g => {
-        const n = parseInt(String(g.id).replace(/\D/g, ""), 10);
-        if (!isNaN(n) && n > maxG) maxG = n;
-      });
-      wires.forEach(w => {
-        const n = parseInt(String(w.id).replace(/\D/g, ""), 10);
-        if (!isNaN(n) && n > maxW) maxW = n;
-      });
+      gates.forEach(g => { const n = parseInt(String(g.id).replace(/\D/g, ""), 10); if (!isNaN(n) && n > maxG) maxG = n; });
+      wires.forEach(w => { const n = parseInt(String(w.id).replace(/\D/g, ""), 10); if (!isNaN(n) && n > maxW) maxW = n; });
       nextGateNum = Math.max(nextGateNum, maxG + 1);
       nextWireNum = Math.max(nextWireNum, maxW + 1);
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ gates, wires, tickCount }));
-      } catch (_) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ gates, wires, tickCount })); } catch (_) {}
     }
 
     function loadCircuitData(data) {
       pauseSim();
       clearPendingPin();
-      gates = [];
-      wires = [];
-      gateLayer.innerHTML = "";
-      wireLayer.innerHTML = "";
+      gates = []; wires = []; waveHistory.clear();
+      gateLayer.innerHTML = ""; wireLayer.innerHTML = "";
       tickCount = data.tickCount || 0;
-      tickDisplay.textContent = `Tick: ${tickCount}`;
+      tickDisplay.textContent = `TICK: ${tickCount}`;
 
       (data.gates || []).forEach(g => createGate(g.type, g.x, g.y, g.id, g.value));
       wires = (data.wires || []).map(w => ({ ...w }));
       syncNextIds();
       updateVisuals();
+      drawTimingDiagram();
       saveState();
     }
 
     document.getElementById("btn-export").onclick = () => {
-      const payload = JSON.stringify({ gates, wires, tickCount }, null, 2);
-      const blob = new Blob([payload], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ gates, wires, tickCount }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "gatecraft-circuit.json";
       a.click();
       setStatus("Exported gatecraft-circuit.json.");
     };
-
-    document.getElementById("btn-import").onclick = () => {
-      document.getElementById("import-file").click();
-    };
+    document.getElementById("btn-import").onclick = () => document.getElementById("import-file").click();
     document.getElementById("import-file").onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const data = JSON.parse(reader.result);
-          loadCircuitData(data);
+          loadCircuitData(JSON.parse(reader.result));
           setStatus(`Imported ${gates.length} gate(s) and ${wires.length} wire(s).`);
-        } catch (err) {
-          setStatus("Invalid JSON circuit file.");
-        }
+        } catch { setStatus("Invalid JSON file."); }
       };
       reader.readAsText(file);
       e.target.value = "";
     };
 
-    // --- Built-in Presets ---
     document.getElementById("btn-preset-ha").onclick = () => {
       loadCircuitData({
         gates: [
@@ -754,7 +964,7 @@
           { id: "w6", fromGateId: "g4", fromPinId: "g4_out", toGateId: "g6", toPinId: "g6_in0", value: 0 }
         ]
       });
-      setStatus("Loaded Half Adder (top LED = Sum, bottom LED = Carry). Click Play or Step!");
+      setStatus("Loaded Half Adder (top LED = Sum, bottom LED = Carry). Click Play!");
     };
 
     document.getElementById("btn-preset-sr").onclick = () => {
@@ -774,49 +984,45 @@
           { id: "w2", fromGateId: "g3", fromPinId: "g3_out", toGateId: "g4", toPinId: "g4_in0", value: 0 },
           { id: "w3", fromGateId: "g2", fromPinId: "g2_out", toGateId: "g5", toPinId: "g5_in1", value: 0 },
           { id: "w4", fromGateId: "g5", fromPinId: "g5_out", toGateId: "g6", toPinId: "g6_in0", value: 0 },
-          // Feedback cross-coupling (NOR latch: OR -> NOT)
           { id: "w5", fromGateId: "g4", fromPinId: "g4_out", toGateId: "g5", toPinId: "g5_in0", value: 0 },
           { id: "w6", fromGateId: "g6", fromPinId: "g6_out", toGateId: "g3", toPinId: "g3_in1", value: 0 },
           { id: "w7", fromGateId: "g4", fromPinId: "g4_out", toGateId: "g7", toPinId: "g7_in0", value: 0 },
           { id: "w8", fromGateId: "g6", fromPinId: "g6_out", toGateId: "g8", toPinId: "g8_in0", value: 0 }
         ]
       });
-      setStatus("Loaded Feedback-Safe SR-Latch (cross-coupled NOR). Click Play or Step!");
+      setStatus("Loaded Feedback-Safe SR-Latch. Click Play to watch signal flow & waveforms!");
     };
 
-    // --- Sidebar & Clear Buttons ---
     document.querySelectorAll(".gate-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const type = btn.dataset.type;
         const offset = (gates.length % 6) * 24;
         createGate(type, 120 + offset, 96 + offset);
-        setStatus(`Added ${type} gate.`);
+        drawTimingDiagram();
+        setStatus(`Added ${type} component.`);
       });
     });
 
     document.getElementById("btn-clear").onclick = () => {
-      pauseSim();
-      clearPendingPin();
-      gates = [];
-      wires = [];
-      tickCount = 0;
-      gateLayer.innerHTML = "";
-      wireLayer.innerHTML = "";
-      tickDisplay.textContent = "Tick: 0";
-      saveState();
+      pauseSim(); clearPendingPin();
+      gates = []; wires = []; waveHistory.clear(); tickCount = 0;
+      gateLayer.innerHTML = ""; wireLayer.innerHTML = "";
+      tickDisplay.textContent = "TICK: 0";
+      drawTimingDiagram(); saveState();
       setStatus("Workspace cleared.");
     };
 
     board.addEventListener("click", () => clearPendingPin());
 
-    // Restore from localStorage on load
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (saved && Array.isArray(saved.gates) && saved.gates.length) {
         loadCircuitData(saved);
         setStatus("Restored auto-saved circuit from localStorage.");
+      } else {
+        drawTimingDiagram();
       }
-    } catch (_) {}
+    } catch (_) { drawTimingDiagram(); }
   </script>
 </body>
 </html>
